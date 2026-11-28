@@ -2,7 +2,11 @@
 
 Спектрограма в реално време от микрофон, от звуков файл или от картинка. Картинката се превръща в звук и се вижда върху спектрограмата.
 
-Има версия за телефон и версия за Windows. Текущата версия е **1.2**.
+Има версия за телефон и версия за Windows. Текущата версия е **1.3**.
+
+## Какво е новото в 1.3
+
+- Приложението за телефон е подписано с ключа на Dr. Baysinger и има ново име на пакета: `com.drbaysinger.spectrogram`. Android го вижда като ново приложение. Ако имаш старата версия, изтрий я и инсталирай тази.
 
 ## Какво е новото в 1.2
 
@@ -17,7 +21,7 @@
 
 ## Телефон
 
-Свали **Spectrogram.apk** от [Releases](https://github.com/smouky577/audio-spectrogram/releases/tag/v1.2) и го инсталирай. Ако Android попита, разреши инсталация от този файл.
+Свали **Spectrogram.apk** от [Releases](https://github.com/smouky577/audio-spectrogram/releases/tag/v1.3) и го инсталирай. Ако Android попита, разреши инсталация от този файл.
 
 Кодът за телефона е в папката `android`. Записите, звуците от картинки и снимките на екрана се пазят в `Documents/Spectrogram` на телефона.
 
@@ -33,7 +37,11 @@
 
 A live spectrogram from the microphone, an audio file, or a picture. A picture is turned into sound and shows up on the spectrogram.
 
-There is a phone app and a Windows app. The current version is **1.2**.
+There is a phone app and a Windows app. The current version is **1.3**.
+
+## What is new in 1.3
+
+- The phone app is signed with the Dr. Baysinger key and has a new package name: `com.drbaysinger.spectrogram`. Android treats it as a new app. If you have the old version, uninstall it and install this one.
 
 ## What is new in 1.2
 
@@ -48,7 +56,7 @@ There is a phone app and a Windows app. The current version is **1.2**.
 
 ## Phone
 
-Download **Spectrogram.apk** from [Releases](https://github.com/smouky577/audio-spectrogram/releases/tag/v1.2) and install it. Allow installation from this file if Android asks.
+Download **Spectrogram.apk** from [Releases](https://github.com/smouky577/audio-spectrogram/releases/tag/v1.3) and install it. Allow installation from this file if Android asks.
 
 The phone source is in the `android` folder. Recordings, sounds made from pictures, and screen pictures are saved in `Documents/Spectrogram` on the phone.
 
