@@ -2,7 +2,12 @@
 
 Спектрограма в реално време от микрофон, от звуков файл или от картинка. Картинката се превръща в звук и се вижда върху спектрограмата.
 
-Има версия за телефон и версия за Windows. Текущата версия е **1.3**.
+Има версия за телефон и версия за Windows. Текущата версия е **1.4**.
+
+## Какво е новото в 1.4
+
+- Когато отвориш картинка, бутонът „Запис“ става „Запази звука“. С него записваш звука от картинката като `.wav`. Щом спреш или пуснеш нещо друго, „Запис“ се връща.
+- На изправен телефон долният ред е по-чист: няма „48000 Hz“, а честотата е с по-малки букви и екранът не подскача, когато текстът стане по-дълъг.
 
 ## Какво е новото в 1.3
 
@@ -37,7 +42,12 @@
 
 A live spectrogram from the microphone, an audio file, or a picture. A picture is turned into sound and shows up on the spectrogram.
 
-There is a phone app and a Windows app. The current version is **1.3**.
+There is a phone app and a Windows app. The current version is **1.4**.
+
+## What is new in 1.4
+
+- When you open a picture, the "Record" button becomes "Save sound". It saves the sound from the picture as a `.wav` file. When you stop or play something else, "Record" comes back.
+- On an upright phone the bottom line is cleaner: "48000 Hz" is gone, and the frequency is in smaller letters, so the screen no longer jumps when the text gets longer.
 
 ## What is new in 1.3
 

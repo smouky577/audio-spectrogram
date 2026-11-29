@@ -206,10 +206,10 @@ html[lang="en"] #btnLang .flag-en { display: block; }
   #peak { min-width: 0; }
   footer {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "player player player player"
-      "peak save sr credit";
+      "player player"
+      "peak credit";
     gap: 6px 8px;
     align-items: center;
     padding: 6px 8px;
@@ -219,9 +219,9 @@ html[lang="en"] #btnLang .flag-en { display: block; }
     width: 100%;
     height: 48px;
   }
-  #peak { grid-area: peak; }
-  #btnSaveAudio { grid-area: save; }
-  #sr { grid-area: sr; margin-left: 0; justify-self: end; }
+  /* Smaller and on one line, so a longer reading never resizes the row. */
+  #peak { grid-area: peak; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  #sr { display: none; }
   #brand { grid-area: credit; justify-self: end; }
   #toolbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
   button, .btn { padding: 9px 2px; font-size: 13px; text-align: center; white-space: nowrap; }

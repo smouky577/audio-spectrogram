@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <header id="toolbar">
@@ -16,6 +16,7 @@
     <label class="btn" for="fileInput" data-i18n="file" data-i18n-title="fileTitle">Файл</label>
     <input type="file" id="fileInput" accept="audio/*,video/*,image/*" hidden>
     <button id="btnRec" class="rec" data-i18n="rec" data-i18n-title="recTitle">Запис</button>
+    <button id="btnSaveAudio" data-i18n="saveAudio" data-i18n-title="saveAudioTitle" hidden>Запази звука</button>
     <button id="btnPause" data-i18n="pause" disabled>Пауза</button>
     <button id="btnSave" data-i18n="saveScreen" data-i18n-title="saveScreenTitle">Запази екран</button>
     <button id="btnSettings" data-i18n="settings" data-i18n-title="settings">Настройки</button>
@@ -89,7 +90,6 @@
   <footer>
     <span id="peak">—</span>
     <audio id="player" controls hidden></audio>
-    <button id="btnSaveAudio" data-i18n="saveAudio" data-i18n-title="saveAudioTitle" hidden>Запази</button>
     <span id="sr"></span>
     <span id="brand">
       <button id="btnLang" type="button" aria-label="Български" title="Български">
@@ -112,6 +112,6 @@
     <button id="aboutOk" type="button" class="primary">OK</button>
   </dialog>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

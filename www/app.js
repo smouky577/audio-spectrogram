@@ -68,7 +68,7 @@ const I18N = {
     speed: 'Скорост',
     min: 'Минимум',
     max: 'Максимум',
-    saveAudio: 'Запази',
+    saveAudio: 'Запази звука',
     saveAudioTitle: 'Запази звука от картинката',
   },
   en: {
@@ -111,7 +111,7 @@ const I18N = {
     speed: 'Speed',
     min: 'Minimum',
     max: 'Maximum',
-    saveAudio: 'Save',
+    saveAudio: 'Save sound',
     saveAudioTitle: 'Save the sound from the picture',
   },
 };
@@ -241,6 +241,14 @@ function applyFftSize() {
   drawAxis();
 }
 
+// While a picture's sound is loaded, "Save sound" takes the place of "Record".
+// A recording already running keeps its Stop button.
+function showSaveAudio(on) {
+  const swap = on && !recNode;
+  $('btnSaveAudio').hidden = !swap;
+  $('btnRec').hidden = swap;
+}
+
 function stopSources() {
   if (micNode) {
     micNode.disconnect();
@@ -255,7 +263,7 @@ function stopSources() {
     fileNode.disconnect();
   }
   source = null;
-  $('btnSaveAudio').hidden = true;
+  showSaveAudio(false);
   $('btnMic').classList.remove('active');
   refreshControls();
 }
@@ -536,8 +544,8 @@ function finishGenerated(out, rate, file) {
   generatedAudio = encodeWav([out], rate);
   const name = `${file.name.replace(/\.[^.]+$/, '')}-zvuk.wav`;
   startFile(new File([generatedAudio], name, { type: 'audio/wav' }));
-  $('btnSaveAudio').hidden = false;
   $('btnSaveAudio').dataset.name = name;
+  showSaveAudio(true);
 }
 
 // The spectrogram scrolls `speed` CSS pixels per 1/60 s, independent of the display's refresh rate.
