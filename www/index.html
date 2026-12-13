@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <header id="toolbar">
@@ -17,9 +17,9 @@
     <input type="file" id="fileInput" accept="audio/*,video/*,image/*" hidden>
     <button id="btnHide" data-i18n="hide" data-i18n-title="hideBtnTitle">Скрий в звук</button>
     <button id="btnRec" class="rec" data-i18n="rec" data-i18n-title="recTitle">Запис</button>
-    <button id="btnSaveAudio" data-i18n="saveAudio" data-i18n-title="saveAudioTitle" hidden>Запази звука</button>
+    <button id="btnSaveAudio" data-i18n-title="saveAudioTitle" data-i18n-label="saveAudio" hidden><span data-i18n="save">Запази</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></svg></button>
     <button id="btnPause" data-i18n="pause" disabled>Пауза</button>
-    <button id="btnSave" data-i18n="saveScreen" data-i18n-title="saveScreenTitle">Запази екран</button>
+    <button id="btnSave" data-i18n-title="saveScreenTitle" data-i18n-label="saveScreen"><span data-i18n="save">Запази</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M12 16.5v3.5M8 20h8"/></svg></button>
     <button id="btnSettings" data-i18n="settings" data-i18n-title="settings">Настройки</button>
     <span id="status">Натисни „Микрофон“ или отвори звук или картинка</span>
   </header>
@@ -145,6 +145,6 @@
     <button id="aboutOk" type="button" class="primary">OK</button>
   </dialog>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

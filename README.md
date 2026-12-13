@@ -2,7 +2,13 @@
 
 Спектрограма в реално време от микрофон, от звуков файл или от картинка. Картинката се превръща в звук и се вижда върху спектрограмата.
 
-Има версия за телефон и версия за Windows. Текущата версия е **1.5**.
+Има версия за телефон и версия за Windows. Текущата версия е **1.6**.
+
+## Какво е новото в 1.6
+
+- Бутоните за записване са по-къси: **Запази** с колонка записва звука, а **Запази** с екран записва спектрограмата като картинка.
+- Бутоните се побират на телефона и когато е изправен, и когато е легнал.
+- В „Скрий в звук“ прегледът показва точно какво ще излезе и докато клавиатурата е отворена.
 
 ## Какво е новото в 1.5
 
@@ -49,7 +55,13 @@
 
 A live spectrogram from the microphone, an audio file, or a picture. A picture is turned into sound and shows up on the spectrogram.
 
-There is a phone app and a Windows app. The current version is **1.5**.
+There is a phone app and a Windows app. The current version is **1.6**.
+
+## What is new in 1.6
+
+- The save buttons are shorter: **Save** with a speaker saves the sound, and **Save** with a screen saves the spectrogram as a picture.
+- The buttons fit on the phone both upright and on its side.
+- In "Hide in sound" the preview shows exactly what you will get, even while the keyboard is open.
 
 ## What is new in 1.5
 

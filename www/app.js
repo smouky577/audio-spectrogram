@@ -39,6 +39,7 @@ const I18N = {
     recStop: 'Стоп',
     pause: 'Пауза',
     resume: 'Продължи',
+    save: 'Запази',
     saveScreen: 'Запази екран',
     saveScreenTitle: 'Запази спектрограмата като PNG картинка',
     settings: 'Настройки',
@@ -100,6 +101,7 @@ const I18N = {
     recStop: 'Stop',
     pause: 'Pause',
     resume: 'Resume',
+    save: 'Save',
     saveScreen: 'Save screen',
     saveScreenTitle: 'Save the spectrogram as a PNG picture',
     settings: 'Settings',
@@ -185,6 +187,7 @@ function applyLang() {
   document.title = t('title');
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   const flag = $('btnLang');
   const flagName = lang === 'bg' ? 'Български' : 'English';
   flag.title = flagName;
@@ -1104,17 +1107,24 @@ const HIDE_COLS = 600;
 const HIDE_BANDS = { log: [500, 10000], lin: [1000, 9000] };
 const HIDE_MIN_TOP = 12000; // the spectrogram must reach at least this high to show a band
 
-const hidden = { mode: 'text', scale: 'log', seconds: 0, picture: null };
+const hidden = { mode: 'text', scale: 'log', seconds: 0, picture: null, screen: { width: 0, height: 0 } };
 
 const hideSeconds = () => hidden.seconds || fitSeconds();
 
+// The phone keyboard squeezes the spectrogram while typing, so its size is taken
+// when the dialog opens, and again only if the phone is turned.
+function measureScreen() {
+  hidden.screen = { width: spec.width, height: spec.height };
+}
+
 // Width / height the message will have on the spectrogram.
 function hideAspect() {
+  if (hidden.screen.width !== spec.width) measureScreen();
   const nyquist = sampleRate() / 2;
   const top = Math.min(Math.max(settings.maxFreq || nyquist, HIDE_MIN_TOP), nyquist);
   const [f0, f1] = HIDE_BANDS[hidden.scale];
   const part = hidden.scale === 'log' ? Math.log(f1 / f0) / Math.log(top / 20) : (f1 - f0) / top;
-  return (hideSeconds() * scrollPxPerSecond()) / (spec.height * part);
+  return (hideSeconds() * scrollPxPerSecond()) / (hidden.screen.height * part);
 }
 
 // Splits words into `count` lines, keeping the widest line as short as possible.
@@ -1295,6 +1305,7 @@ for (const [id, key] of Object.entries(HIDE_CHOICES)) {
 
 $('btnHide').addEventListener('click', () => {
   $('hideInput').placeholder = t('hidePlaceholder');
+  measureScreen();
   $('hide').showModal();
   refreshHidden();
 });
