@@ -17,6 +17,7 @@ const DEFAULTS = {
   minDb: -100,
   maxDb: -30,
   imageSeconds: 0, // 0 = fit the visible spectrogram width
+  hideBright: true, // show hidden messages brightly, whatever minDb and maxDb are
 };
 
 const settings = { ...DEFAULTS };
@@ -86,6 +87,7 @@ const I18N = {
     hideNoteLog: 'Логаритмична скала. В програма с линейна скала посланието ще е разтеглено.',
     hideNoteLin: 'Линейна скала. „Пусни“ включва линейна скала и тук.',
     hideTooLong: 'По-дълго е от екрана и ще мине през него.',
+    hideBright: 'Ярко, независимо от настройките',
     hideLength: 'Дължина',
     hidePlay: 'Пусни',
     hidden: 'Скрито послание',
@@ -148,6 +150,7 @@ const I18N = {
     hideNoteLog: 'Logarithmic scale. An app with a linear scale will show it stretched.',
     hideNoteLin: 'Linear scale. Play switches this app to a linear scale too.',
     hideTooLong: 'It is longer than the screen and will scroll past.',
+    hideBright: 'Bright, whatever the settings are',
     hideLength: 'Length',
     hidePlay: 'Play',
     hidden: 'Hidden message',
@@ -302,7 +305,7 @@ function stopSources() {
     fileNode.disconnect();
   }
   source = null;
-  freezeAtEnd = false;
+  message = null;
   showSaveAudio(false);
   $('btnMic').classList.remove('active');
   refreshControls();
@@ -565,7 +568,7 @@ const IMAGE_ROWS = 360;
 const IMAGE_MAX_COLS = 600;
 
 let generatedAudio = null;
-let freezeAtEnd = false; // a hidden message stays on screen when its sound ends
+let message = null; // { scale, bright } while a hidden message is loaded; it stays on screen when its sound ends
 
 // Evens out the loudness and returns a WAV, or null when there is nothing to hear.
 function generatedWav(out, rate) {
@@ -601,11 +604,10 @@ const visibleSeconds = () => spec.width / scrollPxPerSecond();
 const fitSeconds = () => Math.min(30, Math.max(2, visibleSeconds() * 0.85));
 
 // Every picture row is a tone at rowFreq(row); every column is a moment in time.
-function pictureTones(bright, rows, cols, rate, seconds, rowFreq) {
+function pictureTones(bright, rows, cols, rate, seconds, rangeDb, rowFreq) {
   const n = Math.round(rate * seconds);
   const out = new Float32Array(n);
   const spc = n / cols;
-  const rangeDb = settings.maxDb - settings.minDb;
   const amps = new Float32Array(cols);
 
   for (let r = 0; r < rows; r++) {
@@ -685,7 +687,7 @@ async function imageToSound(file) {
   ensureContext();
   const rate = audioCtx.sampleRate;
   const seconds = settings.imageSeconds || fitSeconds();
-  const out = pictureTones(bright, rows, cols, rate, seconds, (r) => yToFreq(r + 0.5, rows));
+  const out = pictureTones(bright, rows, cols, rate, seconds, settings.maxDb - settings.minDb, (r) => yToFreq(r + 0.5, rows));
   const wav = generatedWav(out, rate);
   if (wav) playGenerated(wav, `${file.name.replace(/\.[^.]+$/, '')}-zvuk.wav`);
 }
@@ -744,6 +746,9 @@ function rebuildRowMap() {
 //   Drawing
 // ---------------------------------------------------------------
 
+// Colours for a bright hidden message, used instead of the levels from the settings.
+const BRIGHT_LEVELS = { minDb: -100, maxDb: -30 };
+
 let colImage = null;
 
 function drawSpecColumn(colW) {
@@ -756,8 +761,8 @@ function drawSpecColumn(colW) {
     colImage = specCtx.createImageData(colW, h);
   }
   const px = new Uint32Array(colImage.data.buffer);
-  const lo = settings.minDb;
-  const k = 255 / Math.max(1, settings.maxDb - settings.minDb);
+  const { minDb: lo, maxDb: hi } = message && message.bright ? BRIGHT_LEVELS : settings;
+  const k = 255 / Math.max(1, hi - lo);
   const d = freqData;
 
   for (let y = 0; y < h; y++) {
@@ -988,7 +993,7 @@ $('fileInput').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (file) {
     if (isImage(file)) imageToSound(file);
-    else startFile(file);
+    else openSound(file);
   }
   e.target.value = '';
 });
@@ -1105,10 +1110,12 @@ const HIDE_ROWS = 220;
 const HIDE_COLS = 600;
 // The bands stay above the blurry low notes and below what small speakers lose.
 const HIDE_BANDS = { log: [500, 10000], lin: [1000, 9000] };
+const HIDE_TONE_DB = -42; // about how loud a letter measures, for the colours of the preview
 const HIDE_MIN_TOP = 12000; // the spectrogram must reach at least this high to show a band
 
 const hidden = { mode: 'text', scale: 'log', seconds: 0, picture: null, screen: { width: 0, height: 0 } };
 
+const hideLevels = () => (settings.hideBright ? BRIGHT_LEVELS : settings);
 const hideSeconds = () => hidden.seconds || fitSeconds();
 
 // The phone keyboard squeezes the spectrogram while typing, so its size is taken
@@ -1222,6 +1229,8 @@ function refreshHidden() {
   const note = t(hidden.scale === 'log' ? 'hideNoteLog' : 'hideNoteLin');
   $('hideNote').textContent = hideSeconds() > visibleSeconds() ? `${note} ${t('hideTooLong')}` : note;
 
+  $('hideBright').checked = settings.hideBright;
+
   const view = $('hidePreview');
   const cx = view.getContext('2d', { willReadFrequently: true });
   const aspect = hideAspect();
@@ -1232,7 +1241,9 @@ function refreshHidden() {
   cx.drawImage(drawHidden(), (view.width - w) / 2, (view.height - h) / 2, w, h);
   const image = cx.getImageData(0, 0, view.width, view.height);
   const px = new Uint32Array(image.data.buffer);
-  for (let i = 0; i < px.length; i++) px[i] = lut[Math.round(brightness(image.data, i) * 215)];
+  const { minDb, maxDb } = hideLevels();
+  const level = 255 * Math.min(1, Math.max(0, (HIDE_TONE_DB - minDb) / (maxDb - minDb)));
+  for (let i = 0; i < px.length; i++) px[i] = lut[Math.round(brightness(image.data, i) * level)];
   cx.putImageData(image, 0, 0);
 }
 
@@ -1250,7 +1261,48 @@ async function hiddenWav() {
     return isLog ? f0 * Math.pow(f1 / f0, up) : f0 + (f1 - f0) * up;
   };
   const rate = audioCtx.sampleRate;
-  return generatedWav(pictureTones(bright, HIDE_ROWS, HIDE_COLS, rate, hideSeconds(), rowFreq), rate);
+  const { minDb, maxDb } = hideLevels();
+  const wav = generatedWav(pictureTones(bright, HIDE_ROWS, HIDE_COLS, rate, hideSeconds(), maxDb - minDb, rowFreq), rate);
+  return wav && markWav(wav, { scale: hidden.scale, bright: settings.hideBright });
+}
+
+// A saved message carries a small extra WAV chunk with its scale and brightness,
+// so opening the file here shows it the way Play does. Other players skip the chunk.
+const MARK_ID = 'sgMs';
+const MARK_BYTES = 10; // id, length, scale, brightness
+
+function markWav(wav, { scale, bright }) {
+  const size = new DataView(new ArrayBuffer(4));
+  size.setUint32(0, wav.size - 8 + MARK_BYTES, true);
+  const chunk = new Uint8Array(MARK_BYTES);
+  for (let i = 0; i < 4; i++) chunk[i] = MARK_ID.charCodeAt(i);
+  chunk[4] = 2;
+  chunk[8] = scale === 'lin' ? 1 : 0;
+  chunk[9] = bright ? 1 : 0;
+  return new Blob([wav.slice(0, 4), size, wav.slice(8), chunk], { type: 'audio/wav' });
+}
+
+async function readMark(file) {
+  if (file.size <= 44 + MARK_BYTES) return null;
+  const d = new Uint8Array(await file.slice(-MARK_BYTES).arrayBuffer());
+  if (String.fromCharCode(...d.slice(0, 4)) !== MARK_ID || d[4] !== 2) return null;
+  return { scale: d[8] === 1 ? 'lin' : 'log', bright: d[9] === 1 };
+}
+
+// Gets the spectrogram ready for a message; call `play` to load its sound.
+function showMessage(mark, play) {
+  changeSetting('scale', mark.scale);
+  if (settings.maxFreq && settings.maxFreq < HIDE_MIN_TOP) changeSetting('maxFreq', HIDE_MIN_TOP);
+  specCtx.fillStyle = '#000';
+  specCtx.fillRect(0, 0, spec.width, spec.height);
+  play();
+  message = mark;
+}
+
+async function openSound(file) {
+  const mark = await readMark(file).catch(() => null);
+  if (mark) showMessage(mark, () => startFile(file));
+  else startFile(file);
 }
 
 // The text itself stays out of the name, so the file does not give the message away.
@@ -1267,12 +1319,7 @@ async function playHidden() {
   $('hide').close();
   const wav = await hiddenWav();
   if (!wav) return;
-  changeSetting('scale', hidden.scale);
-  if (settings.maxFreq && settings.maxFreq < HIDE_MIN_TOP) changeSetting('maxFreq', HIDE_MIN_TOP);
-  specCtx.fillStyle = '#000';
-  specCtx.fillRect(0, 0, spec.width, spec.height);
-  playGenerated(wav, hiddenName());
-  freezeAtEnd = true;
+  showMessage({ scale: hidden.scale, bright: settings.hideBright }, () => playGenerated(wav, hiddenName()));
   setStatus('hidden');
 }
 
@@ -1285,11 +1332,11 @@ async function saveHidden() {
 player.addEventListener('ended', () => {
   // A short wait lets the last column reach the screen.
   setTimeout(() => {
-    if (freezeAtEnd && player.ended && !paused) togglePause();
+    if (message && player.ended && !paused) togglePause();
   }, 120);
 });
 player.addEventListener('play', () => {
-  if (freezeAtEnd && paused) togglePause();
+  if (message && paused) togglePause();
 });
 
 const HIDE_CHOICES = { hideMode: 'mode', hideScale: 'scale', hideSeconds: 'seconds' };
@@ -1316,6 +1363,11 @@ $('hide').addEventListener('pointerdown', (e) => {
   if (e.target === $('hide') && outside) $('hide').close();
 });
 $('hideInput').addEventListener('input', refreshHidden);
+$('hideBright').addEventListener('change', () => {
+  settings.hideBright = $('hideBright').checked;
+  saveSettings();
+  refreshHidden();
+});
 $('hideInput').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   e.preventDefault(); // otherwise the same key press opens the dialog again
