@@ -70,6 +70,24 @@ const I18N = {
     max: 'Максимум',
     saveAudio: 'Запази звука',
     saveAudioTitle: 'Запази звука от картинката',
+    close: 'Затвори',
+    hide: 'Скрий в звук',
+    hideBtnTitle: 'Скрий текст или картинка в звук',
+    hideTitle: 'Скрито послание',
+    hideText: 'Текст',
+    hidePicture: 'Картинка',
+    hidePlaceholder: 'Напиши текст',
+    hidePick: 'Избери картинка',
+    hidePreview: 'Така ще се вижда',
+    hideWhere: 'Къде ще се гледа',
+    hideHere: 'В тази програма',
+    hideElsewhere: 'В други програми',
+    hideNoteLog: 'Логаритмична скала. В програма с линейна скала посланието ще е разтеглено.',
+    hideNoteLin: 'Линейна скала. „Пусни“ включва линейна скала и тук.',
+    hideTooLong: 'По-дълго е от екрана и ще мине през него.',
+    hideLength: 'Дължина',
+    hidePlay: 'Пусни',
+    hidden: 'Скрито послание',
   },
   en: {
     title: 'Audio spectrogram',
@@ -113,6 +131,24 @@ const I18N = {
     max: 'Maximum',
     saveAudio: 'Save sound',
     saveAudioTitle: 'Save the sound from the picture',
+    close: 'Close',
+    hide: 'Hide in sound',
+    hideBtnTitle: 'Hide text or a picture in sound',
+    hideTitle: 'Hidden message',
+    hideText: 'Text',
+    hidePicture: 'Picture',
+    hidePlaceholder: 'Type some text',
+    hidePick: 'Choose a picture',
+    hidePreview: 'How it will look',
+    hideWhere: 'Where it will be viewed',
+    hideHere: 'In this app',
+    hideElsewhere: 'In other apps',
+    hideNoteLog: 'Logarithmic scale. An app with a linear scale will show it stretched.',
+    hideNoteLin: 'Linear scale. Play switches this app to a linear scale too.',
+    hideTooLong: 'It is longer than the screen and will scroll past.',
+    hideLength: 'Length',
+    hidePlay: 'Play',
+    hidden: 'Hidden message',
   },
 };
 
@@ -263,6 +299,7 @@ function stopSources() {
     fileNode.disconnect();
   }
   source = null;
+  freezeAtEnd = false;
   showSaveAudio(false);
   $('btnMic').classList.remove('active');
   refreshControls();
@@ -525,13 +562,15 @@ const IMAGE_ROWS = 360;
 const IMAGE_MAX_COLS = 600;
 
 let generatedAudio = null;
+let freezeAtEnd = false; // a hidden message stays on screen when its sound ends
 
-function finishGenerated(out, rate, file) {
+// Evens out the loudness and returns a WAV, or null when there is nothing to hear.
+function generatedWav(out, rate) {
   let peak = 0;
   for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
   if (!peak) {
     setStatus('emptyImage');
-    return;
+    return null;
   }
   const gain = 0.9 / peak;
   const fade = Math.round(rate * 0.01);
@@ -541,8 +580,11 @@ function finishGenerated(out, rate, file) {
     else if (i > out.length - fade) g *= (out.length - i) / fade;
     out[i] *= g;
   }
-  generatedAudio = encodeWav([out], rate);
-  const name = `${file.name.replace(/\.[^.]+$/, '')}-zvuk.wav`;
+  return encodeWav([out], rate);
+}
+
+function playGenerated(wav, name) {
+  generatedAudio = wav;
   startFile(new File([generatedAudio], name, { type: 'audio/wav' }));
   $('btnSaveAudio').dataset.name = name;
   showSaveAudio(true);
@@ -552,6 +594,57 @@ function finishGenerated(out, rate, file) {
 const scrollPxPerSecond = () => settings.speed * dpr * 60;
 
 const visibleSeconds = () => spec.width / scrollPxPerSecond();
+
+const fitSeconds = () => Math.min(30, Math.max(2, visibleSeconds() * 0.85));
+
+// Every picture row is a tone at rowFreq(row); every column is a moment in time.
+function pictureTones(bright, rows, cols, rate, seconds, rowFreq) {
+  const n = Math.round(rate * seconds);
+  const out = new Float32Array(n);
+  const spc = n / cols;
+  const rangeDb = settings.maxDb - settings.minDb;
+  const amps = new Float32Array(cols);
+
+  for (let r = 0; r < rows; r++) {
+    // Brightness is mapped to dB so grey levels land on matching colours in the spectrogram.
+    let any = false;
+    for (let col = 0; col < cols; col++) {
+      const b = bright[r * cols + col];
+      amps[col] = b > 0.04 ? Math.pow(10, ((b - 1) * rangeDb) / 20) : 0;
+      if (amps[col]) any = true;
+    }
+    if (!any) continue;
+
+    const f = Math.max(20, rowFreq(r));
+    const w = (2 * Math.PI * f) / rate;
+    const cw = Math.cos(w);
+    const sw = Math.sin(w);
+    const phase = Math.random() * 2 * Math.PI;
+    let x = Math.cos(phase);
+    let y = Math.sin(phase);
+
+    for (let col = 0; col < cols; col++) {
+      const a0 = amps[col];
+      const a1 = amps[Math.min(col + 1, cols - 1)];
+      if (!a0 && !a1) continue;
+      const s0 = Math.round(col * spc);
+      const s1 = Math.round((col + 1) * spc);
+      const da = (a1 - a0) / (s1 - s0);
+      let a = a0;
+      for (let i = s0; i < s1; i++) {
+        const nx = x * cw - y * sw;
+        y = x * sw + y * cw;
+        x = nx;
+        out[i] += a * y;
+        a += da;
+      }
+      const k = 1 / Math.hypot(x, y);
+      x *= k;
+      y *= k;
+    }
+  }
+  return out;
+}
 
 async function imageToSound(file) {
   setStatus('converting');
@@ -588,53 +681,10 @@ async function imageToSound(file) {
 
   ensureContext();
   const rate = audioCtx.sampleRate;
-  const seconds = settings.imageSeconds || Math.min(30, Math.max(2, visibleSeconds() * 0.85));
-  const n = Math.round(rate * seconds);
-  const out = new Float32Array(n);
-  const spc = n / cols;
-  const rangeDb = settings.maxDb - settings.minDb;
-  const amps = new Float32Array(cols);
-
-  for (let r = 0; r < rows; r++) {
-    // Brightness is mapped to dB so grey levels land on matching colours in the spectrogram.
-    let any = false;
-    for (let col = 0; col < cols; col++) {
-      const b = bright[r * cols + col];
-      amps[col] = b > 0.04 ? Math.pow(10, ((b - 1) * rangeDb) / 20) : 0;
-      if (amps[col]) any = true;
-    }
-    if (!any) continue;
-
-    const f = Math.max(20, yToFreq(r + 0.5, rows));
-    const w = (2 * Math.PI * f) / rate;
-    const cw = Math.cos(w);
-    const sw = Math.sin(w);
-    const phase = Math.random() * 2 * Math.PI;
-    let x = Math.cos(phase);
-    let y = Math.sin(phase);
-
-    for (let col = 0; col < cols; col++) {
-      const a0 = amps[col];
-      const a1 = amps[Math.min(col + 1, cols - 1)];
-      if (!a0 && !a1) continue;
-      const s0 = Math.round(col * spc);
-      const s1 = Math.round((col + 1) * spc);
-      const da = (a1 - a0) / (s1 - s0);
-      let a = a0;
-      for (let i = s0; i < s1; i++) {
-        const nx = x * cw - y * sw;
-        y = x * sw + y * cw;
-        x = nx;
-        out[i] += a * y;
-        a += da;
-      }
-      const k = 1 / Math.hypot(x, y);
-      x *= k;
-      y *= k;
-    }
-  }
-
-  finishGenerated(out, rate, file);
+  const seconds = settings.imageSeconds || fitSeconds();
+  const out = pictureTones(bright, rows, cols, rate, seconds, (r) => yToFreq(r + 0.5, rows));
+  const wav = generatedWav(out, rate);
+  if (wav) playGenerated(wav, `${file.name.replace(/\.[^.]+$/, '')}-zvuk.wav`);
 }
 
 // ---------------------------------------------------------------
@@ -988,7 +1038,7 @@ $('btnSave').addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || document.querySelector('dialog[open]')) return;
   if (e.code === 'Space') {
     e.preventDefault();
     togglePause();
@@ -1043,6 +1093,238 @@ for (const [key, id] of Object.entries(CONTROLS)) {
 }
 updateOutputs();
 applyLang();
+
+// ---------------------------------------------------------------
+//   Hidden message (text or picture -> sound)
+// ---------------------------------------------------------------
+
+const HIDE_ROWS = 220;
+const HIDE_COLS = 600;
+// The bands stay above the blurry low notes and below what small speakers lose.
+const HIDE_BANDS = { log: [500, 10000], lin: [1000, 9000] };
+const HIDE_MIN_TOP = 12000; // the spectrogram must reach at least this high to show a band
+
+const hidden = { mode: 'text', scale: 'log', seconds: 0, picture: null };
+
+const hideSeconds = () => hidden.seconds || fitSeconds();
+
+// Width / height the message will have on the spectrogram.
+function hideAspect() {
+  const nyquist = sampleRate() / 2;
+  const top = Math.min(Math.max(settings.maxFreq || nyquist, HIDE_MIN_TOP), nyquist);
+  const [f0, f1] = HIDE_BANDS[hidden.scale];
+  const part = hidden.scale === 'log' ? Math.log(f1 / f0) / Math.log(top / 20) : (f1 - f0) / top;
+  return (hideSeconds() * scrollPxPerSecond()) / (spec.height * part);
+}
+
+// Splits words into `count` lines, keeping the widest line as short as possible.
+function splitLines(words, count, width) {
+  let best = null;
+  const walk = (from, lines) => {
+    if (lines.length === count) {
+      if (from < words.length) return;
+      const widest = Math.max(...lines.map(width));
+      if (!best || widest < best.widest) best = { widest, lines };
+      return;
+    }
+    for (let to = from + 1; to <= words.length; to++) walk(to, [...lines, words.slice(from, to).join(' ')]);
+  };
+  walk(0, []);
+  return best;
+}
+
+// `squash` undoes the stretch between this canvas and the spectrogram.
+function drawHiddenText(cx, squash) {
+  const words = $('hideInput').value.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  cx.font = 'bold 100px system-ui, sans-serif';
+  cx.textAlign = 'center';
+  cx.fillStyle = '#fff';
+  let best = null;
+  for (let count = 1; count <= Math.min(3, words.length); count++) {
+    const { widest, lines } = splitLines(words, count, (l) => cx.measureText(l).width);
+    const sizes = lines.map((l) => cx.measureText(l));
+    const up = Math.max(...sizes.map((m) => m.actualBoundingBoxAscent));
+    const down = Math.max(0, ...sizes.map((m) => m.actualBoundingBoxDescent));
+    const step = up + down + 12;
+    const fitX = (HIDE_COLS - 10) / widest / squash;
+    const fitY = (HIDE_ROWS - 4) / (step * count - 12);
+    const size = Math.min(fitX, fitY);
+    // Letters may be stretched up to twice to fill the band.
+    if (!best || size > best.size) {
+      best = { size, lines, up, step, sx: Math.min(fitX, fitY * 2) * squash, sy: Math.min(fitY, fitX * 2) };
+    }
+  }
+  const { lines, up, step, sx, sy } = best;
+  const top = (HIDE_ROWS - (step * lines.length - 12) * sy) / 2;
+  lines.forEach((line, i) => {
+    cx.setTransform(sx, 0, 0, sy, HIDE_COLS / 2, top + (step * i + up) * sy);
+    cx.fillText(line, 0, 0);
+  });
+  cx.resetTransform();
+}
+
+function drawHiddenPicture(cx, squash) {
+  const pic = hidden.picture;
+  if (!pic) return;
+  const k = Math.min(HIDE_COLS / (pic.width * squash), HIDE_ROWS / pic.height);
+  const w = Math.max(1, Math.floor(pic.width * squash * k));
+  const h = Math.max(1, Math.floor(pic.height * k));
+  const x = (HIDE_COLS - w) >> 1;
+  const y = (HIDE_ROWS - h) >> 1;
+  cx.drawImage(pic, x, y, w, h);
+  // Mostly-light pictures are inverted, so the drawing sounds and not the background.
+  const image = cx.getImageData(x, y, w, h);
+  const d = image.data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+  if (sum / (d.length / 4) <= 127.5) return;
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] = 255 - d[i + c];
+  cx.putImageData(image, x, y);
+}
+
+function drawHidden() {
+  const c = document.createElement('canvas');
+  c.width = HIDE_COLS;
+  c.height = HIDE_ROWS;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.fillStyle = '#000';
+  cx.fillRect(0, 0, HIDE_COLS, HIDE_ROWS);
+  const squash = HIDE_COLS / HIDE_ROWS / hideAspect();
+  if (hidden.mode === 'text') drawHiddenText(cx, squash);
+  else drawHiddenPicture(cx, squash);
+  return c;
+}
+
+const brightness = (d, i) => (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+
+function refreshHidden() {
+  for (const [id, key] of Object.entries(HIDE_CHOICES)) {
+    for (const b of $(id).children) b.classList.toggle('on', b.dataset.value === String(hidden[key]));
+  }
+  const isText = hidden.mode === 'text';
+  $('hideInput').hidden = !isText;
+  $('hidePick').hidden = isText;
+  const ready = isText ? !!$('hideInput').value.trim() : !!hidden.picture;
+  $('hidePlay').disabled = !ready;
+  $('hideSave').disabled = !ready;
+
+  const note = t(hidden.scale === 'log' ? 'hideNoteLog' : 'hideNoteLin');
+  $('hideNote').textContent = hideSeconds() > visibleSeconds() ? `${note} ${t('hideTooLong')}` : note;
+
+  const view = $('hidePreview');
+  const cx = view.getContext('2d', { willReadFrequently: true });
+  const aspect = hideAspect();
+  const h = Math.min(view.height - 16, (view.width - 16) / aspect);
+  const w = h * aspect;
+  cx.fillStyle = '#000';
+  cx.fillRect(0, 0, view.width, view.height);
+  cx.drawImage(drawHidden(), (view.width - w) / 2, (view.height - h) / 2, w, h);
+  const image = cx.getImageData(0, 0, view.width, view.height);
+  const px = new Uint32Array(image.data.buffer);
+  for (let i = 0; i < px.length; i++) px[i] = lut[Math.round(brightness(image.data, i) * 215)];
+  cx.putImageData(image, 0, 0);
+}
+
+async function hiddenWav() {
+  setStatus('converting');
+  await new Promise((r) => setTimeout(r, 30));
+  ensureContext();
+  const d = drawHidden().getContext('2d').getImageData(0, 0, HIDE_COLS, HIDE_ROWS).data;
+  const bright = new Float32Array(HIDE_ROWS * HIDE_COLS);
+  for (let i = 0; i < bright.length; i++) bright[i] = brightness(d, i);
+  const [f0, f1] = HIDE_BANDS[hidden.scale];
+  const isLog = hidden.scale === 'log';
+  const rowFreq = (r) => {
+    const up = 1 - (r + 0.5) / HIDE_ROWS;
+    return isLog ? f0 * Math.pow(f1 / f0, up) : f0 + (f1 - f0) * up;
+  };
+  const rate = audioCtx.sampleRate;
+  return generatedWav(pictureTones(bright, HIDE_ROWS, HIDE_COLS, rate, hideSeconds(), rowFreq), rate);
+}
+
+// The text itself stays out of the name, so the file does not give the message away.
+const hiddenName = () => `poslanie-${timestamp()}.wav`;
+
+function changeSetting(key, value) {
+  if (settings[key] === value) return;
+  settings[key] = value;
+  $(CONTROLS[key]).value = value;
+  onSettingChanged(key);
+}
+
+async function playHidden() {
+  $('hide').close();
+  const wav = await hiddenWav();
+  if (!wav) return;
+  changeSetting('scale', hidden.scale);
+  if (settings.maxFreq && settings.maxFreq < HIDE_MIN_TOP) changeSetting('maxFreq', HIDE_MIN_TOP);
+  specCtx.fillStyle = '#000';
+  specCtx.fillRect(0, 0, spec.width, spec.height);
+  playGenerated(wav, hiddenName());
+  freezeAtEnd = true;
+  setStatus('hidden');
+}
+
+async function saveHidden() {
+  $('hide').close();
+  const wav = await hiddenWav();
+  if (wav) await saveBlob(wav, hiddenName());
+}
+
+player.addEventListener('ended', () => {
+  // A short wait lets the last column reach the screen.
+  setTimeout(() => {
+    if (freezeAtEnd && player.ended && !paused) togglePause();
+  }, 120);
+});
+player.addEventListener('play', () => {
+  if (freezeAtEnd && paused) togglePause();
+});
+
+const HIDE_CHOICES = { hideMode: 'mode', hideScale: 'scale', hideSeconds: 'seconds' };
+
+for (const [id, key] of Object.entries(HIDE_CHOICES)) {
+  $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    hidden[key] = key === 'seconds' ? Number(b.dataset.value) : b.dataset.value;
+    refreshHidden();
+  });
+}
+
+$('btnHide').addEventListener('click', () => {
+  $('hideInput').placeholder = t('hidePlaceholder');
+  $('hide').showModal();
+  refreshHidden();
+});
+$('hideClose').addEventListener('click', () => $('hide').close());
+$('hide').addEventListener('pointerdown', (e) => {
+  const r = $('hide').getBoundingClientRect();
+  const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  if (e.target === $('hide') && outside) $('hide').close();
+});
+$('hideInput').addEventListener('input', refreshHidden);
+$('hideInput').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault(); // otherwise the same key press opens the dialog again
+  if (!$('hidePlay').disabled) playHidden();
+});
+$('hideFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    hidden.picture = await createImageBitmap(file);
+  } catch {
+    hidden.picture = null;
+    $('hide').close();
+    setStatus('badImage');
+  }
+  refreshHidden();
+});
+$('hidePlay').addEventListener('click', playHidden);
+$('hideSave').addEventListener('click', saveHidden);
 
 // ---------------------------------------------------------------
 //   Start

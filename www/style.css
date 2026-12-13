@@ -202,6 +202,46 @@ html[lang="en"] #btnLang .flag-en { display: block; }
 }
 #aboutOk { display: block; margin: 14px 0 0 auto; }
 
+#hide {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--fg);
+  border-radius: 14px;
+  padding: 16px;
+  width: min(520px, 94vw);
+}
+#hide::backdrop { background: rgba(0, 0, 0, .55); }
+#hide .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+#hide h2 { margin: 0; font-size: 18px; }
+#hide h3 { margin: 12px 0 5px; font-size: 12px; font-weight: 400; color: var(--muted); }
+#hideClose { border: 0; background: none; color: var(--muted); font-size: 18px; padding: 4px 10px; }
+#hide .seg {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+#hide .seg button { flex: 1; border: 0; background: none; color: var(--muted); padding: 8px 4px; border-radius: 7px; }
+#hide .seg button.on { background: #2f2f3b; color: var(--fg); font-weight: 600; }
+#hideInput {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 16px; /* smaller text makes phones zoom in */
+}
+#hidePick { display: block; margin-top: 10px; padding: 11px; text-align: center; }
+#hideInput[hidden], #hidePick[hidden] { display: none; }
+#hidePreview { position: static; height: auto; border: 1px solid var(--border); border-radius: 9px; background: #000; }
+#hideNote { margin: 6px 0 0; min-height: 32px; font-size: 12px; color: var(--muted); }
+#hide .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
 @media (max-width: 600px) {
   #peak { min-width: 0; }
   footer {
@@ -223,7 +263,11 @@ html[lang="en"] #btnLang .flag-en { display: block; }
   #peak { grid-area: peak; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
   #sr { display: none; }
   #brand { grid-area: credit; justify-self: end; }
-  #toolbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
+  /* Three buttons on the first row, four on the second. */
+  #toolbar { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; padding: 6px; }
+  #toolbar > button, #toolbar > .btn { grid-column: span 3; font-size: 12px; }
+  #toolbar > #btnMic, #toolbar > .btn, #toolbar > #btnHide { grid-column: span 4; font-size: 13px; }
+  #hide { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; }
   button, .btn { padding: 9px 2px; font-size: 13px; text-align: center; white-space: nowrap; }
   #status { grid-column: 1 / -1; margin: 0; flex: none; font-size: 12px; text-align: center; }
 }

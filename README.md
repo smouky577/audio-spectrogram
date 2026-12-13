@@ -2,7 +2,14 @@
 
 Спектрограма в реално време от микрофон, от звуков файл или от картинка. Картинката се превръща в звук и се вижда върху спектрограмата.
 
-Има версия за телефон и версия за Windows. Текущата версия е **1.4**.
+Има версия за телефон и версия за Windows. Текущата версия е **1.5**.
+
+## Какво е новото в 1.5
+
+- Нов бутон **Скрий в звук**. Пишеш текст или избираш картинка и програмата ги превръща в звук. На ухо е странно съскане, а на спектрограмата се вижда посланието ти.
+- Избираш къде ще се гледа. **В тази програма** е за нашата логаритмична скала, а **В други програми** е за програми с линейна скала.
+- Преди да пуснеш звука, виждаш как ще излезе. Като свърши, спектрограмата спира и посланието остава на екрана.
+- **Запази звука** го записва като `.wav`. Името на файла не издава какво е скрито.
 
 ## Какво е новото в 1.4
 
@@ -26,7 +33,7 @@
 
 ## Телефон
 
-Свали **Spectrogram.apk** от [Releases](https://github.com/smouky577/audio-spectrogram/releases/tag/v1.3) и го инсталирай. Ако Android попита, разреши инсталация от този файл.
+Свали **Spectrogram.apk** от [Releases](https://github.com/smouky577/audio-spectrogram/releases/latest) и го инсталирай. Ако Android попита, разреши инсталация от този файл.
 
 Кодът за телефона е в папката `android`. Записите, звуците от картинки и снимките на екрана се пазят в `Documents/Spectrogram` на телефона.
 
@@ -42,7 +49,14 @@
 
 A live spectrogram from the microphone, an audio file, or a picture. A picture is turned into sound and shows up on the spectrogram.
 
-There is a phone app and a Windows app. The current version is **1.4**.
+There is a phone app and a Windows app. The current version is **1.5**.
+
+## What is new in 1.5
+
+- A new **Hide in sound** button. Type some text or choose a picture and the app turns it into sound. To the ear it is a strange hiss, but the spectrogram shows your message.
+- You choose where it will be viewed. **In this app** is for our logarithmic scale, and **In other apps** is for programs with a linear scale.
+- You see how it will look before you play it. When the sound ends, the spectrogram stops and the message stays on the screen.
+- **Save sound** stores it as a `.wav` file. The file name does not give away what is hidden.
 
 ## What is new in 1.4
 
@@ -66,7 +80,7 @@ There is a phone app and a Windows app. The current version is **1.4**.
 
 ## Phone
 
-Download **Spectrogram.apk** from [Releases](https://github.com/smouky577/audio-spectrogram/releases/tag/v1.3) and install it. Allow installation from this file if Android asks.
+Download **Spectrogram.apk** from [Releases](https://github.com/smouky577/audio-spectrogram/releases/latest) and install it. Allow installation from this file if Android asks.
 
 The phone source is in the `android` folder. Recordings, sounds made from pictures, and screen pictures are saved in `Documents/Spectrogram` on the phone.
 

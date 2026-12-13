@@ -1,4 +1,4 @@
-const CACHE = 'spectrogram-v10';
+const CACHE = 'spectrogram-v11';
 const ASSETS = [
   './',
   'index.html',
