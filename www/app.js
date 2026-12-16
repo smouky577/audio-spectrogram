@@ -269,7 +269,6 @@ function ensureContext() {
     bus = audioCtx.createGain();
     bus.connect(analyser);
     applyFftSize();
-    $('sr').textContent = `${audioCtx.sampleRate} Hz`;
   }
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
@@ -330,6 +329,7 @@ async function startMic() {
   micNode.connect(bus);
   source = 'mic';
   player.hidden = true;
+  player.parentElement.hidden = true;
   $('btnMic').classList.add('active');
   refreshControls();
   setStatus('mic');
@@ -346,6 +346,7 @@ function startFile(file) {
   fileUrl = URL.createObjectURL(file);
   player.src = fileUrl;
   player.hidden = false;
+  player.parentElement.hidden = false;
   player.play().catch((e) => {
     if (e.name !== 'AbortError') setStatus('playError', e.message);
   });
@@ -825,6 +826,15 @@ function niceStep(x) {
   return 10 * p;
 }
 
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+function noteName(f) {
+  const m = 12 * Math.log2(f / 440) + 69;
+  const r = Math.round(m);
+  const cents = Math.round((m - r) * 100);
+  return `${NOTES[((r % 12) + 12) % 12]}${Math.floor(r / 12) - 1} ${cents >= 0 ? '+' : ''}${cents}¢`;
+}
+
 const formatFreq = (f) => (f >= 1000 ? `${+(f / 1000).toFixed(f >= 10000 ? 1 : 2)} kHz` : `${Math.round(f)} Hz`);
 
 function drawAxis() {
@@ -861,44 +871,9 @@ function drawAxis() {
 }
 
 // ---------------------------------------------------------------
-//   Peak frequency / note
-// ---------------------------------------------------------------
-
-const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-function noteName(f) {
-  const m = 12 * Math.log2(f / 440) + 69;
-  const r = Math.round(m);
-  const cents = Math.round((m - r) * 100);
-  return `${NOTES[((r % 12) + 12) % 12]}${Math.floor(r / 12) - 1} ${cents >= 0 ? '+' : ''}${cents}¢`;
-}
-
-function updatePeak() {
-  const d = freqData;
-  const binHz = sampleRate() / settings.fftSize;
-  const { fMax } = freqRange();
-  const last = Math.min(d.length - 2, Math.floor(fMax / binHz));
-  let best = 2;
-  for (let i = 3; i <= last; i++) if (d[i] > d[best]) best = i;
-
-  if (!(d[best] > settings.minDb + 15)) {
-    $('peak').textContent = '—';
-    return;
-  }
-  const a = d[best - 1];
-  const b = d[best];
-  const c = d[best + 1];
-  const denom = a - 2 * b + c;
-  const offset = denom ? (0.5 * (a - c)) / denom : 0;
-  const f = (best + offset) * binHz;
-  $('peak').textContent = `${formatFreq(f)}  ${noteName(f)}`;
-}
-
-// ---------------------------------------------------------------
 //   Main loop
 // ---------------------------------------------------------------
 
-let frameCount = 0;
 let lastFrameTime = 0;
 let scrollRemainder = 0;
 
@@ -916,7 +891,6 @@ function frame(now) {
     scrollRemainder -= colW;
     drawSpecColumn(colW);
   }
-  if (++frameCount % 6 === 0) updatePeak();
 }
 
 // ---------------------------------------------------------------

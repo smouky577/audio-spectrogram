@@ -157,13 +157,11 @@ footer {
   padding: 6px 10px;
   background: var(--panel);
   border-top: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
   min-height: 40px;
 }
-#peak { font-weight: 600; min-width: 150px; }
+footer[hidden] { display: none; }
 #player { flex: 1; height: 32px; min-width: 0; }
 #player[hidden] { display: none; }
-#sr { color: var(--muted); margin-left: auto; }
 #brand {
   display: flex;
   align-items: center;
@@ -271,25 +269,8 @@ html[lang="en"] #btnLang .flag-en { display: block; }
 #hide .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
 @media (max-width: 600px) {
-  #peak { min-width: 0; }
-  footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "player"
-      "peak";
-    gap: 6px 8px;
-    align-items: center;
-    padding: 6px 8px;
-  }
-  #player {
-    grid-area: player;
-    width: 100%;
-    height: 48px;
-  }
-  /* Smaller and on one line, so a longer reading never resizes the row. */
-  #peak { grid-area: peak; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
-  #sr { display: none; }
+  footer { padding: 6px 8px; }
+  #player { width: 100%; height: 48px; }
   #topbar { padding: 5px 10px; gap: 8px; }
   #topbar img { width: 20px; height: 20px; }
   #appName { font-size: 14px; }
@@ -318,4 +299,6 @@ html[lang="en"] #btnLang .flag-en { display: block; }
 @media (max-height: 520px) and (min-width: 601px) {
   #toolbar { gap: 4px; }
   #toolbar > button, #toolbar > .btn { flex: none; padding: 6px 7px; font-size: 13px; white-space: nowrap; }
+  /* No room beside the seven buttons: the status text was cut off, so it is not shown. */
+  #status { display: none; }
 }
