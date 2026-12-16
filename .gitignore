@@ -23,3 +23,7 @@ CLAUDE.md
 
 # Claude Code notes (local only)
 handoff*.md
+
+# Windows exe build
+build/
+dist/

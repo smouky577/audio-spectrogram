@@ -446,7 +446,7 @@ async function saveBlob(blob, name) {
     try {
       const res = await fetch('/save', {
         method: 'POST',
-        headers: { 'X-Filename': name },
+        headers: { 'X-Filename': encodeURIComponent(name) },
         body: blob,
       });
       if (res.ok) {

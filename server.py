@@ -6,10 +6,17 @@ pictures in sound/.
 """
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 import re
+import sys
 
-ROOT = Path(__file__).resolve().parent
-WWW = ROOT / "www"
+if getattr(sys, "frozen", False):
+    # Inside the .exe: folders sit next to the .exe, pages are bundled with it.
+    ROOT = Path(sys.executable).resolve().parent
+    WWW = Path(sys._MEIPASS) / "www"
+else:
+    ROOT = Path(__file__).resolve().parent
+    WWW = ROOT / "www"
 FOLDERS = {
     "picture": ROOT / "picture",
     "record": ROOT / "record",
@@ -41,7 +48,8 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.split("?", 1)[0] != "/save":
             self.send_error(404)
             return
-        name = Path(self.headers.get("X-Filename", "")).name
+        # The page sends the name URL-encoded, so Cyrillic names survive the header.
+        name = Path(unquote(self.headers.get("X-Filename", ""))).name
         length = int(self.headers.get("Content-Length", "0") or "0")
         if not SAFE_NAME.fullmatch(name) or length <= 0 or length > MAX_BYTES:
             self.send_error(400)
