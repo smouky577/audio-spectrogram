@@ -19,6 +19,12 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 
 import server
 
+# A windowed .exe started from a shortcut has no console: sys.stderr is None and
+# the server's request log would crash every answer (empty page). Log to nowhere.
+for _name in ("stdout", "stderr"):
+    if getattr(sys, _name) is None:
+        setattr(sys, _name, open(os.devnull, "w", encoding="utf-8"))
+
 PORT = 47811
 APP_NAME = "Аудио спектрограма"
 
