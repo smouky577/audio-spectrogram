@@ -1018,6 +1018,13 @@ $('btnLang').addEventListener('click', () => {
   applyLang();
 });
 
+// Windows app (desktop.py, Qt WebEngine): there is room for a top bar, so the flag and
+// credit move up next to the app name. Phone and browser keep them at the bottom.
+if (/QtWebEngine/.test(navigator.userAgent)) {
+  $('topBrand').append($('brand'));
+  $('topbar').hidden = false;
+}
+
 $('credit').addEventListener('click', () => $('about').showModal());
 $('aboutOk').addEventListener('click', () => $('about').close());
 $('about').addEventListener('click', (e) => {
