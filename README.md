@@ -2,7 +2,7 @@
 
 Спектрограма в реално време от микрофон, от звуков файл или от картинка. Може и да скрие текст или картинка в звук.
 
-Има версия за телефон и версия за Windows. Текущата версия е **1.7**. Промените във всяка версия са описани в [Releases](https://github.com/smouky577/audio-spectrogram/releases).
+Има версия за телефон и версия за Windows. Текущата версия е **1.8**. Промените във всяка версия са описани в [Releases](https://github.com/smouky577/audio-spectrogram/releases).
 
 ## Какво може
 
@@ -30,9 +30,11 @@
 
 ## Windows
 
-Вземи папката на проекта и цъкни два пъти върху `Audio spectrogram.bat`. Той пуска локален адрес и отваря браузъра. Нужен е Python.
+Свали **Audio-spectrogram-Windows.zip** от [последната версия](https://github.com/smouky577/audio-spectrogram/releases/latest), разархивирай го и цъкни два пъти върху `Audio spectrogram.exe`. Програмата се отваря в свой прозорец, без браузър и без Python. Дръж `.exe` файла заедно с папката `_internal` до него.
 
-Снимките са в папката `picture`, записите от микрофона са в `record`, а звуците от картинки и послания са в `sound`. Файловете на програмата са в папката `www`.
+Снимките са в папката `picture`, записите от микрофона са в `record`, а звуците от картинки и послания са в `sound`. Трите папки се появяват до `.exe` файла.
+
+Който иска да го пусне от кода: `Audio spectrogram.bat` отваря програмата в браузъра (нужен е Python), а `build-exe.bat` прави `.exe` файла (нужни са Python, PySide6 и PyInstaller).
 
 ---
 
@@ -40,7 +42,7 @@
 
 A live spectrogram from the microphone, an audio file, or a picture. It can also hide text or a picture in sound.
 
-There is a phone app and a Windows app. The current version is **1.7**. The changes in each version are listed in [Releases](https://github.com/smouky577/audio-spectrogram/releases).
+There is a phone app and a Windows app. The current version is **1.8**. The changes in each version are listed in [Releases](https://github.com/smouky577/audio-spectrogram/releases).
 
 ## What it does
 
@@ -68,6 +70,8 @@ Recordings, sounds, and screen pictures are saved in `Documents/Spectrogram` on 
 
 ## Windows
 
-Open the project folder and double-click `Audio spectrogram.bat`. It starts a local address and opens the browser. Python is required.
+Download **Audio-spectrogram-Windows.zip** from the [latest version](https://github.com/smouky577/audio-spectrogram/releases/latest), unzip it, and double-click `Audio spectrogram.exe`. The app opens in its own window, with no browser and no Python. Keep the `.exe` file together with the `_internal` folder next to it.
 
-Pictures go to the `picture` folder, microphone recordings go to `record`, and sounds made from pictures and messages go to `sound`. The app files are in the `www` folder.
+Pictures go to the `picture` folder, microphone recordings go to `record`, and sounds made from pictures and messages go to `sound`. The three folders appear next to the `.exe` file.
+
+To run it from the source: `Audio spectrogram.bat` opens the app in the browser (Python is required), and `build-exe.bat` builds the `.exe` file (Python, PySide6, and PyInstaller are required).
