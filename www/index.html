@@ -8,14 +8,20 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
-  <!-- Windows app only (desktop.py): name on the left, flag and credit on the right. -->
-  <div id="topbar" hidden>
+  <!-- Top bar: name on the left, flag and credit on the right. -->
+  <div id="topbar">
     <img src="icons/icon-192.png" alt="">
     <span id="appName" data-i18n="title">Аудио спектрограма</span>
-    <span id="topBrand"></span>
+    <span id="brand">
+      <button id="btnLang" type="button" aria-label="Български" title="Български">
+        <svg class="flag flag-bg" viewBox="0 0 15 10" aria-hidden="true"><rect width="15" height="3.34" fill="#fff"/><rect y="3.33" width="15" height="3.34" fill="#00966e"/><rect y="6.66" width="15" height="3.34" fill="#d62612"/></svg>
+        <svg class="flag flag-en" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uj"><path d="M0,0 h60 v30 h-60 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4" clip-path="url(#uj)"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>
+      </button>
+      <button id="credit" type="button">by Dr. Baysinger</button>
+    </span>
   </div>
   <header id="toolbar">
     <button id="btnMic" class="primary" data-i18n="mic">Микрофон</button>
@@ -98,13 +104,6 @@
     <span id="peak">—</span>
     <audio id="player" controls hidden></audio>
     <span id="sr"></span>
-    <span id="brand">
-      <button id="btnLang" type="button" aria-label="Български" title="Български">
-        <svg class="flag flag-bg" viewBox="0 0 15 10" aria-hidden="true"><rect width="15" height="3.34" fill="#fff"/><rect y="3.33" width="15" height="3.34" fill="#00966e"/><rect y="6.66" width="15" height="3.34" fill="#d62612"/></svg>
-        <svg class="flag flag-en" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uj"><path d="M0,0 h60 v30 h-60 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4" clip-path="url(#uj)"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>
-      </button>
-      <button id="credit" type="button">by Dr. Baysinger</button>
-    </span>
   </footer>
 
   <dialog id="hide">
@@ -152,6 +151,6 @@
     <button id="aboutOk" type="button" class="primary">OK</button>
   </dialog>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
