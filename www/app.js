@@ -172,6 +172,24 @@ function setStatus(key, detail = '') {
   statusKey = key;
   statusDetail = detail;
   renderStatus();
+  showToast(key);
+}
+
+// РЕШЕНИЕ (2026-12-24): на телефона няма ред със статуса под бутоните. Мястото на записа
+// се показва за 2 s над тях. Причина: редът е излишен.
+// Errors stay a little longer, so they can be read. The computer keeps the status line.
+const TOAST_MS = { saved: 2000 };
+for (const key of ['https', 'micDenied', 'playError', 'noStorage', 'saveError', 'emptyImage', 'badImage', 'recError']) {
+  TOAST_MS[key] = 4000;
+}
+let toastTimer = 0;
+
+function showToast(key) {
+  if (!TOAST_MS[key]) return;
+  $('toast').textContent = $('status').textContent;
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('on'), TOAST_MS[key]);
 }
 
 function refreshControls() {

@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
   <!-- Top bar: name on the left, flag and credit on the right. -->
@@ -97,6 +97,8 @@
       <canvas id="axis"></canvas>
       <div id="cursor" hidden><span></span></div>
     </div>
+    <!-- Phone only: where a file was saved, or an error, for a few seconds. -->
+    <div id="toast" role="status"></div>
   </main>
 
   <!-- Only while a file plays: the playback bar. -->
@@ -149,6 +151,6 @@
     <button id="aboutOk" type="button" class="primary">OK</button>
   </dialog>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>
