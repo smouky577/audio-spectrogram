@@ -1,7 +1,7 @@
 """Local server for the Windows app.
 
-Serves the pages in www/ and saves files into folders next to this script:
-pictures in picture/, microphone recordings in record/, sounds made from
+Serves the pages in www/ and saves files into folders next to this script
+(or next to the .exe): pictures in picture/, microphone recordings in record/, sounds made from
 pictures in sound/.
 """
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +13,12 @@ import sys
 if getattr(sys, "frozen", False):
     # Inside the .exe: folders sit next to the .exe, pages are bundled with it.
     ROOT = Path(sys.executable).resolve().parent
+    # Started from dist\ inside the project: use the project's own folders, as
+    # before the .exe. A new build also wipes dist\, with any files saved there.
+    for _parent in ROOT.parents:
+        if (_parent / "server.py").is_file() and (_parent / "desktop.py").is_file():
+            ROOT = _parent
+            break
     WWW = Path(sys._MEIPASS) / "www"
 else:
     ROOT = Path(__file__).resolve().parent

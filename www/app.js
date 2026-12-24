@@ -362,12 +362,36 @@ function start() {
   keepAwake(true);
 }
 
-function togglePause() {
-  if (!source) return;
-  paused = !paused;
+function setPaused(on) {
+  if (!source || paused === on) return;
+  paused = on;
   refreshControls();
   keepAwake(!paused);
 }
+
+// With a file the sound and the picture always stop and continue together,
+// from this button as well as from the playback bar (see the events below).
+function togglePause() {
+  if (source === 'file') {
+    if (paused) {
+      player.play().catch((e) => {
+        if (e.name !== 'AbortError') setStatus('playError', e.message);
+      });
+      return; // the 'play' event continues the picture
+    }
+    player.pause();
+  }
+  setPaused(!paused);
+}
+
+// The events arrive a little late, so look at what the player is doing now:
+// opening another file also pauses the old one. The end of a file is not a pause.
+player.addEventListener('pause', () => {
+  if (source === 'file' && player.paused && !player.ended) setPaused(true);
+});
+player.addEventListener('play', () => {
+  if (source === 'file' && !player.paused) setPaused(false);
+});
 
 // Keep the screen on while recording (mostly useful on Android).
 let wakeLock = null;
@@ -1022,6 +1046,7 @@ $('btnSave').addEventListener('click', () => {
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || document.querySelector('dialog[open]')) return;
   if (e.code === 'Space') {
+    if (e.target === player) return; // the playback bar handles Space itself
     e.preventDefault();
     togglePause();
   } else if (e.code === 'Escape') {
@@ -1306,11 +1331,8 @@ async function saveHidden() {
 player.addEventListener('ended', () => {
   // A short wait lets the last column reach the screen.
   setTimeout(() => {
-    if (message && player.ended && !paused) togglePause();
+    if (message && player.ended) setPaused(true);
   }, 120);
-});
-player.addEventListener('play', () => {
-  if (message && paused) togglePause();
 });
 
 const HIDE_CHOICES = { hideMode: 'mode', hideScale: 'scale', hideSeconds: 'seconds' };
