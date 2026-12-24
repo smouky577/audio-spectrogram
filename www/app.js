@@ -38,8 +38,6 @@ const I18N = {
     rec: 'Запис',
     recTitle: 'Запиши звука като WAV',
     recStop: 'Стоп',
-    pause: 'Пауза',
-    resume: 'Продължи',
     save: 'Запази',
     saveScreen: 'Запази екран',
     saveScreenTitle: 'Запази спектрограмата като PNG картинка',
@@ -101,8 +99,6 @@ const I18N = {
     rec: 'Record',
     recTitle: 'Record the sound as WAV',
     recStop: 'Stop',
-    pause: 'Pause',
-    resume: 'Resume',
     save: 'Save',
     saveScreen: 'Save screen',
     saveScreenTitle: 'Save the spectrogram as a PNG picture',
@@ -180,7 +176,6 @@ function setStatus(key, detail = '') {
 
 function refreshControls() {
   $('btnMic').textContent = source === 'mic' ? t('stop') : t('mic');
-  $('btnPause').textContent = paused ? t('resume') : t('pause');
   if (recNode) updateRecLabel();
   else $('btnRec').textContent = t('rec');
 }
@@ -254,7 +249,7 @@ let micNode = null;
 let fileNode = null;
 let fileUrl = null;
 let source = null; // 'mic' | 'file' | null
-let paused = false;
+let paused = false; // only a file or a picture's sound can be paused
 
 let freqData = new Float32Array(0);
 let timeData = new Float32Array(0);
@@ -357,7 +352,6 @@ function startFile(file) {
 
 function start() {
   paused = false;
-  $('btnPause').disabled = false;
   refreshControls();
   keepAwake(true);
 }
@@ -365,27 +359,27 @@ function start() {
 function setPaused(on) {
   if (!source || paused === on) return;
   paused = on;
-  refreshControls();
   keepAwake(!paused);
 }
 
-// With a file the sound and the picture always stop and continue together,
-// from this button as well as from the playback bar (see the events below).
+// РЕШЕНИЕ (2026-12-24): бутонът „Пауза“ е махнат, „интервал“ остава само за файл и картинка.
+// Причина: при файл повтаря паузата на лентата, а при микрофон „Спри“ също оставя картината.
+// The sound and the picture always stop and continue together, from the Space key
+// as well as from the playback bar (see the events below).
 function togglePause() {
-  if (source === 'file') {
-    if (paused) {
-      player.play().catch((e) => {
-        if (e.name !== 'AbortError') setStatus('playError', e.message);
-      });
-      return; // the 'play' event continues the picture
-    }
-    player.pause();
+  if (source !== 'file') return;
+  if (paused) {
+    player.play().catch((e) => {
+      if (e.name !== 'AbortError') setStatus('playError', e.message);
+    });
+    return; // the 'play' event continues the picture
   }
-  setPaused(!paused);
+  player.pause();
+  setPaused(true);
 }
 
 // The events arrive a little late, so look at what the player is doing now:
-// opening another file also pauses the old one. The end of a file is not a pause.
+// opening another file also pauses the old one. The end of a file is handled in 'ended'.
 player.addEventListener('pause', () => {
   if (source === 'file' && player.paused && !player.ended) setPaused(true);
 });
@@ -414,7 +408,6 @@ document.addEventListener('visibilitychange', () => {
 function stopAll() {
   stopRecording();
   stopSources();
-  $('btnPause').disabled = true;
   keepAwake(false);
   setStatus('stopped');
 }
@@ -1005,7 +998,6 @@ $('btnSaveAudio').addEventListener('click', () => {
   if (generatedAudio) saveBlob(generatedAudio, $('btnSaveAudio').dataset.name || `kartinka-${timestamp()}.wav`);
 });
 
-$('btnPause').addEventListener('click', togglePause);
 $('btnSettings').addEventListener('click', () => {
   $('settings').hidden = !$('settings').hidden;
 });
@@ -1047,7 +1039,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || document.querySelector('dialog[open]')) return;
   if (e.code === 'Space') {
     if (e.target === player) return; // the playback bar handles Space itself
-    e.preventDefault();
+    e.preventDefault(); // also keeps Space from pressing Stop while the microphone is on
     togglePause();
   } else if (e.code === 'Escape') {
     stopAll();
@@ -1329,9 +1321,10 @@ async function saveHidden() {
 }
 
 player.addEventListener('ended', () => {
+  // The picture stops with the sound, so it does not scroll away before it is saved.
   // A short wait lets the last column reach the screen.
   setTimeout(() => {
-    if (message && player.ended) setPaused(true);
+    if (source === 'file' && player.ended) setPaused(true);
   }, 120);
 });
 

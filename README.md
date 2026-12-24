@@ -2,12 +2,12 @@
 
 Спектрограма в реално време от микрофон, от звуков файл или от картинка. Може и да скрие текст или картинка в звук.
 
-Има версия за телефон и версия за Windows. Текущата версия е **1.8**. Промените във всяка версия са описани в [Releases](https://github.com/smouky577/audio-spectrogram/releases).
+Има версия за телефон и версия за Windows. Текущата версия е **1.9**. Промените във всяка версия са описани в [Releases](https://github.com/smouky577/audio-spectrogram/releases).
 
 ## Какво може
 
 - **Микрофон** показва звука около теб в реално време, а **Запис** го записва като `.wav`.
-- **Файл** отваря звук, видео или картинка. Картинката се превръща в звук и се вижда върху спектрограмата.
+- **Файл** отваря звук, видео или картинка. Картинката се превръща в звук и се вижда върху спектрограмата. Паузата е на лентата за възпроизвеждане или с клавиша „интервал“ и спира звука и картината заедно.
 - **Скрий в звук** превръща текст или картинка в звук. На ухо е странно съскане, а на спектрограмата се вижда посланието ти. Преди да го пуснеш, виждаш как ще изглежда.
 - **Запази** с колонка записва звука от картинката или посланието като `.wav`. **Запази** с екран записва спектрограмата като картинка, без вълната и надписите с херцовете.
 - В **Настройки** избираш скала, честота, цветове, скорост и яркост.
@@ -42,12 +42,12 @@
 
 A live spectrogram from the microphone, an audio file, or a picture. It can also hide text or a picture in sound.
 
-There is a phone app and a Windows app. The current version is **1.8**. The changes in each version are listed in [Releases](https://github.com/smouky577/audio-spectrogram/releases).
+There is a phone app and a Windows app. The current version is **1.9**. The changes in each version are listed in [Releases](https://github.com/smouky577/audio-spectrogram/releases).
 
 ## What it does
 
 - **Microphone** shows the sound around you live, and **Record** saves it as a `.wav` file.
-- **File** opens a sound, a video, or a picture. A picture is turned into sound and shows up on the spectrogram.
+- **File** opens a sound, a video, or a picture. A picture is turned into sound and shows up on the spectrogram. Pause is on the playback bar or the Space key, and it stops the sound and the picture together.
 - **Hide in sound** turns text or a picture into sound. To the ear it is a strange hiss, but the spectrogram shows your message. You see how it will look before you play it.
 - **Save** with a speaker saves the sound from the picture or the message as a `.wav` file. **Save** with a screen saves the spectrogram as a picture, without the waveform and the hertz labels.
 - In **Settings** you choose the scale, frequency, colors, speed, and brightness.

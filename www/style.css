@@ -274,7 +274,7 @@ html[lang="en"] #btnLang .flag-en { display: block; }
   #topbar { padding: 5px 10px; gap: 8px; }
   #topbar img { width: 20px; height: 20px; }
   #appName { font-size: 14px; }
-  /* Three buttons on the first row, four on the second.
+  /* Three buttons on the first row, three on the second.
      The second row shares its width by text length, because phone fonts differ. */
   #toolbar { gap: 6px; padding: 6px; }
   #toolbar > button, #toolbar > .btn { flex: 1 1 auto; padding: 9px 3px; }
@@ -295,10 +295,10 @@ html[lang="en"] #btnLang .flag-en { display: block; }
   #topbar img { width: 18px; height: 18px; }
 }
 
-/* A phone on its side: all seven buttons on one line, with room left for the status. */
+/* A phone on its side: all six buttons on one line. */
 @media (max-height: 520px) and (min-width: 601px) {
   #toolbar { gap: 4px; }
   #toolbar > button, #toolbar > .btn { flex: none; padding: 6px 7px; font-size: 13px; white-space: nowrap; }
-  /* No room beside the seven buttons: the status text was cut off, so it is not shown. */
+  /* The status text was cut off beside the buttons, so it is not shown. */
   #status { display: none; }
 }
